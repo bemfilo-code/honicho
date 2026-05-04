@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A donde vivir — Honicho</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#FBF8F3;--ink:#1A1410;--rust:#C4622D;--rust-light:#F2E8E1;--rust-dark:#8B3D17;
+  --sand:#E8E0D4;--muted:#7A6F65;--green:#2D6A4F;--green-light:#E8F4EE;
+  --blue:#1A5FA8;--blue-light:#E8F1FB;--radius:10px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh}
+
+/* ── Header ── */
+.header{background:var(--ink);padding:16px 28px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.logo-main{font-family:'Playfair Display',serif;font-size:22px;color:white;letter-spacing:-0.5px}
+.logo-sub{font-size:11px;color:#9E8E80;letter-spacing:.12em;text-transform:uppercase;margin-left:10px}
+.header-right{display:flex;align-items:center;gap:12px}
+.status-dot{width:8px;height:8px;border-radius:50%;background:#4CAF50;display:inline-block}
+.status-dot.off{background:#888}
+.status-text{font-size:12px;color:#9E8E80}
+.tabs{display:flex;gap:4px}
+.tab{padding:7px 14px;border-radius:6px;font-size:13px;cursor:pointer;color:#9E8E80;border:none;background:transparent;font-family:'DM Sans',sans-serif;transition:all .2s}
+.tab:hover{color:white}.tab.active{background:var(--rust);color:white}
+
+/* ── Layout ── */
+.content{padding:24px 28px;max-width:1100px;margin:0 auto}
+.section{display:none}.section.active{display:block}
+.sec-title{font-family:'Playfair Display',serif;font-size:20px;margin-bottom:4px}
+.sec-sub{font-size:13px;color:var(--muted);margin-bottom:20px}
+.lbl{font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;display:block}
+
+/* ── Stats cards ── */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px}
+.stat-card{background:white;border:1px solid var(--sand);border-radius:var(--radius);padding:14px 16px}
+.stat-val{font-family:'Playfair Display',serif;font-size:28px;color:var(--rust);display:block}
+.stat-lbl{font-size:12px;color:var(--muted);margin-top:2px}
+
+/* ── Filtros ── */
+.filters{display:flex;gap:10px;align-items:center;margin-bottom:18px;flex-wrap:wrap}
+.filter-select{padding:8px 12px;border:1px solid var(--sand);border-radius:8px;background:white;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--ink);outline:none;cursor:pointer}
+.filter-select:focus{border-color:var(--rust)}
+.btn-search{background:var(--rust);color:white;border:none;padding:9px 18px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.btn-search:hover{background:var(--rust-dark)}
+.btn-search:disabled{background:var(--sand);color:var(--muted);cursor:not-allowed}
+.search-spin{display:none;font-size:12px;color:var(--muted)}
+
+/* ── Offer cards ── */
+.offers-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.offer-card{background:white;border:1px solid var(--sand);border-radius:var(--radius);overflow:hidden;transition:all .15s;position:relative}
+.offer-card:hover{border-color:var(--rust);transform:translateY(-1px)}
+.offer-card.excelente{border-left:3px solid #C4622D}
+.offer-card.buena{border-left:3px solid #2D6A4F}
+.offer-card.regular{border-left:3px solid var(--sand)}
+.offer-header{padding:14px 14px 10px;border-bottom:1px solid var(--sand)}
+.offer-source{font-size:10px;font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.offer-title{font-size:14px;font-weight:500;color:var(--ink);line-height:1.4;margin-bottom:6px}
+.offer-price{font-family:'Playfair Display',serif;font-size:18px;color:var(--rust)}
+.offer-price-soles{font-size:12px;color:var(--muted);margin-left:4px}
+.offer-body{padding:10px 14px}
+.offer-meta{display:flex;gap:10px;font-size:12px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.offer-resumen{font-size:12px;color:var(--ink);line-height:1.5;margin-bottom:10px;font-style:italic}
+.offer-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.tag{font-size:10px;padding:2px 8px;border-radius:10px;font-weight:500}
+.tag.ventaja{background:var(--green-light);color:var(--green)}
+.tag.advertencia{background:var(--rust-light);color:var(--rust-dark)}
+.offer-footer{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--sand)}
+.score-badge{display:flex;align-items:center;gap:6px}
+.score-bar-bg{width:60px;height:5px;background:var(--sand);border-radius:3px;overflow:hidden}
+.score-bar{height:100%;border-radius:3px;transition:width .3s}
+.score-num{font-size:12px;font-weight:500;color:var(--ink)}
+.offer-actions{display:flex;gap:6px}
+.btn-ver{font-size:12px;color:var(--rust);border:1px solid var(--rust);padding:4px 12px;border-radius:6px;text-decoration:none;cursor:pointer;background:white;font-family:'DM Sans',sans-serif}
+.btn-ver:hover{background:var(--rust-light)}
+.btn-discard{font-size:12px;color:var(--muted);border:1px solid var(--sand);padding:4px 10px;border-radius:6px;cursor:pointer;background:white;font-family:'DM Sans',sans-serif}
+.btn-discard:hover{border-color:var(--rust);color:var(--rust)}
+
+/* Score color */
+.score-excelente{background:var(--rust)}
+.score-buena{background:var(--green)}
+.score-regular{background:#aaa}
+
+/* ── Empty / loading ── */
+.empty-state{text-align:center;padding:48px 20px;color:var(--muted)}
+.empty-icon{font-size:36px;margin-bottom:12px}
+.empty-title{font-size:16px;font-weight:500;margin-bottom:6px;color:var(--ink)}
+.empty-sub{font-size:13px;line-height:1.6}
+.loading-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.skeleton{background:white;border:1px solid var(--sand);border-radius:var(--radius);padding:14px;animation:pulse 1.5s infinite}
+.skel-line{height:12px;background:var(--sand);border-radius:4px;margin-bottom:8px}
+.skel-line.wide{width:80%}.skel-line.mid{width:55%}.skel-line.short{width:35%}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+
+/* ── Última búsqueda banner ── */
+.last-search-bar{background:white;border:1px solid var(--sand);border-radius:var(--radius);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.ls-text{font-size:13px;color:var(--muted)}
+.ls-time{font-size:13px;font-weight:500;color:var(--ink)}
+
+/* ── Convertidor (tab buscar manual) ── */
+.conversor-box{background:white;border:1px solid var(--sand);border-radius:var(--radius);padding:16px 18px;margin-bottom:18px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.conv-field{flex:1;min-width:130px}
+.conv-field label{display:block;font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.conv-field input{width:100%;padding:9px 12px;border:1px solid var(--sand);border-radius:var(--radius);background:white;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);outline:none}
+.conv-field input:focus{border-color:var(--rust)}
+.conv-arrow{font-size:20px;color:var(--muted);padding-bottom:10px;flex-shrink:0}
+.conv-result{flex:1;min-width:130px}
+.conv-result label{display:block;font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px}
+.conv-value{padding:9px 12px;border:1px solid var(--sand);border-radius:var(--radius);background:var(--rust-light);font-size:14px;font-weight:500;color:var(--rust-dark)}
+.conv-tip{font-size:11px;color:var(--muted);flex-basis:100%}
+.tc-badge{display:inline-flex;align-items:center;gap:4px;background:var(--green-light);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--green);font-weight:500}
+
+/* ── Portales manuales ── */
+.portales-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.portal-chip{padding:9px 10px;border:1px solid var(--sand);border-radius:8px;cursor:pointer;background:white;text-align:center;transition:all .15s}
+.portal-chip:hover{border-color:var(--rust)}.portal-chip.on{border-color:var(--rust);background:var(--rust-light)}
+.portal-chip .pname{font-size:12px;font-weight:500;color:var(--ink)}.portal-chip .ptype{font-size:10px;color:var(--muted);margin-top:1px}
+.portal-chip.on .pname{color:var(--rust-dark)}
+.social-tip{background:var(--rust-light);border:1px solid #E8C4AD;border-radius:var(--radius);padding:12px 16px;margin-bottom:8px}
+.social-tip .st-title{font-size:13px;font-weight:500;color:var(--rust-dark);margin-bottom:4px}
+.social-tip .st-tags{font-size:12px;color:var(--muted);line-height:1.7}
+.link-row{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;border:1px solid var(--sand);border-radius:var(--radius);background:white;margin-bottom:8px}
+.lr-left .ln{font-size:14px;font-weight:500}.lr-left .ls{font-size:12px;color:var(--muted)}
+.lr-right a{font-size:12px;color:var(--rust);border:1px solid var(--rust);padding:5px 12px;border-radius:6px;text-decoration:none}
+.lr-right a:hover{background:var(--rust-light)}
+.btn-primary{background:var(--rust);color:white;border:none;padding:11px 22px;border-radius:var(--radius);font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .2s}
+.btn-primary:hover{background:var(--rust-dark)}
+.btn-secondary{background:white;color:var(--ink);border:1px solid var(--sand);padding:11px 22px;border-radius:var(--radius);font-size:14px;cursor:pointer;font-family:'DM Sans',sans-serif;margin-left:8px}
+.btn-secondary:hover{border-color:var(--rust);color:var(--rust)}
+
+/* ── Alquilar / Anuncio / Fotos ── */
+.price-card{background:white;border:1px solid var(--sand);border-radius:var(--radius);padding:18px;margin-bottom:16px}
+.price-range{font-family:'Playfair Display',serif;font-size:26px;color:var(--rust)}
+.price-factors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--sand)}
+.pf-item{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.pf-dot{width:6px;height:6px;border-radius:50%;background:var(--rust);flex-shrink:0}
+.precio-editable{display:flex;align-items:center;gap:10px;margin-top:14px;padding-top:14px;border-top:1px solid var(--sand)}
+.precio-editable label{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+.precio-editable input{padding:8px 12px;border:1px solid var(--sand);border-radius:8px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:500;color:var(--rust-dark);width:130px;outline:none;background:var(--rust-light)}
+.precio-usd{font-size:12px;color:var(--green);font-weight:500;background:var(--green-light);padding:4px 10px;border-radius:6px}
+.wa-banner{display:flex;align-items:center;justify-content:space-between;background:var(--green-light);border:1px solid #A8D5B5;border-radius:var(--radius);padding:12px 16px;margin-bottom:16px}
+.wa-left{display:flex;align-items:center;gap:10px}
+.wa-icon{width:32px;height:32px;background:#25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.wa-num{font-size:15px;font-weight:500;color:var(--ink)}.wa-sub{font-size:11px;color:var(--muted);margin-top:1px}
+.wa-edit{font-size:12px;color:var(--green);border:1px solid #A8D5B5;padding:5px 12px;border-radius:6px;cursor:pointer;background:white;font-family:'DM Sans',sans-serif}
+.portales-pub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.pub-card{background:white;border:1px solid var(--sand);border-radius:var(--radius);padding:14px}
+.pub-name{font-size:14px;font-weight:500;margin-bottom:3px}
+.pub-free{font-size:11px;color:var(--green);font-weight:500}
+.pub-paid{font-size:11px;color:var(--rust);font-weight:500}
+.pub-desc{font-size:12px;color:var(--muted);margin:4px 0 10px}
+.pub-link{font-size:12px;color:var(--rust);text-decoration:none;border:1px solid var(--rust);padding:4px 10px;border-radius:6px;display:inline-block}
+.pub-link:hover{background:var(--rust-light)}
+.checklist{background:white;border:1px solid var(--sand);border-radius:var(--radius);padding:16px;margin-bottom:16px}
+.cl-item{display:flex;align-items:flex-start;gap:10px;padding:8px 0;border-bottom:1px solid var(--sand)}
+.cl-item:last-child{border-bottom:none}
+.cl-check{width:18px;height:18px;border:1.5px solid var(--sand);border-radius:4px;cursor:pointer;flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.cl-check.done{background:var(--green);border-color:var(--green)}.cl-check.done::after{content:'✓';font-size:11px;color:white}
+.cl-text{font-size:13px}.cl-text.done{text-decoration:line-through;color:var(--muted)}
+.anuncio-box{background:white;border:1px solid var(--sand);border-radius:var(--radius);padding:20px;margin-bottom:16px;position:relative}
+.anuncio-plat{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.plat-btn{padding:6px 14px;border-radius:20px;border:1px solid var(--sand);font-size:12px;cursor:pointer;background:white;font-family:'DM Sans',sans-serif;color:var(--muted);transition:all .15s}
+.plat-btn:hover{border-color:var(--rust)}.plat-btn.active{background:var(--rust);border-color:var(--rust);color:white}
+.anuncio-text{font-size:13px;line-height:1.7;white-space:pre-wrap;min-height:120px}
+.anuncio-loading{font-size:13px;color:var(--muted);font-style:italic;padding:12px 0}
+.copy-btn{position:absolute;top:14px;right:14px;background:var(--rust-light);border:1px solid #E8C4AD;color:var(--rust-dark);padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.copy-btn:hover{background:var(--rust);color:white}
+.regen-btn{background:white;border:1px solid var(--sand);color:var(--ink);padding:9px 18px;border-radius:var(--radius);font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.regen-btn:hover{border-color:var(--rust);color:var(--rust)}
+.tiktok-guide{background:var(--ink);border-radius:var(--radius);padding:20px;color:white;margin-bottom:16px}
+.tg-title{font-family:'Playfair Display',serif;font-size:16px;margin-bottom:12px}
+.tg-step{display:flex;gap:12px;margin-bottom:10px;align-items:flex-start}
+.tg-num{width:22px;height:22px;background:var(--rust);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;flex-shrink:0}
+.tg-text{font-size:13px;color:#C8BDB5;line-height:1.5}.tg-text strong{color:white}
+.hashtags{margin-top:12px;font-size:12px;color:var(--rust);line-height:1.8}
+.upload-zone{border:2px dashed var(--sand);border-radius:var(--radius);padding:36px 20px;text-align:center;cursor:pointer;background:white;transition:all .2s;margin-bottom:16px}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--rust);background:var(--rust-light)}
+.upload-zone input{display:none}
+.gallery-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.photo-card{border:1px solid var(--sand);border-radius:8px;overflow:hidden;background:white;position:relative;cursor:pointer;transition:all .15s}
+.photo-card:hover{border-color:var(--rust)}.photo-card.selected{border:2px solid var(--rust)}
+.photo-card img{width:100%;height:130px;object-fit:cover;display:block}
+.photo-footer{padding:6px 8px;display:flex;align-items:center;justify-content:space-between}
+.photo-name{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100px}
+.photo-tag-lbl{font-size:10px;padding:2px 7px;border-radius:10px;background:var(--rust-light);color:var(--rust-dark);font-weight:500;cursor:pointer}
+.photo-del{position:absolute;top:6px;right:6px;width:22px;height:22px;background:rgba(26,20,16,0.6);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;color:white;cursor:pointer;opacity:0;transition:opacity .15s}
+.photo-card:hover .photo-del{opacity:1}
+.photo-cover-lbl{position:absolute;top:6px;left:6px;font-size:10px;padding:2px 7px;border-radius:10px;background:var(--rust);color:white;font-weight:500}
+.tag-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:100;align-items:center;justify-content:center}
+.tag-modal.open{display:flex}
+.tag-box{background:white;border-radius:var(--radius);padding:20px;width:280px}
+.tag-box h3{font-size:15px;font-weight:500;margin-bottom:12px}
+.tag-opts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.tag-opt{padding:6px 12px;border:1px solid var(--sand);border-radius:20px;font-size:12px;cursor:pointer;transition:all .15s}
+.tag-opt:hover,.tag-opt.sel{background:var(--rust);border-color:var(--rust);color:white}
+.tag-close{width:100%;padding:9px;border:1px solid var(--sand);border-radius:8px;background:white;font-family:'DM Sans',sans-serif;cursor:pointer;font-size:13px}
+.lightbox{display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;align-items:center;justify-content:center}
+.lightbox.open{display:flex}
+.lb-img{max-width:90vw;max-height:85vh;border-radius:8px;object-fit:contain}
+.lb-close{position:fixed;top:20px;right:24px;font-size:28px;color:white;cursor:pointer;font-weight:300}
+.lb-nav{position:fixed;top:50%;transform:translateY(-50%);font-size:32px;color:white;cursor:pointer;padding:0 20px;user-select:none}
+.lb-prev{left:0}.lb-next{right:0}
+.lb-info{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.7);font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:baseline">
+    <span class="logo-main">A donde vivir</span>
+    <span class="logo-sub">Honicho</span>
+  </div>
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('ofertas',this)">Ofertas</button>
+    <button class="tab" onclick="switchTab('buscar',this)">Buscar manual</button>
+    <button class="tab" onclick="switchTab('alquilar',this)">Alquilar mi depa</button>
+    <button class="tab" onclick="switchTab('anuncio',this)">Mi anuncio</button>
+    <button class="tab" onclick="switchTab('fotos',this)">Mis fotos</button>
+  </div>
+  <div class="header-right">
+    <span class="status-dot" id="status-dot"></span>
+    <span class="status-text" id="status-text">Conectando...</span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ══ TAB OFERTAS ══════════════════════════════════════════════════════════ -->
+<div class="section active" id="tab-ofertas">
+  <p class="sec-title">Ofertas encontradas</p>
+  <p class="sec-sub">San Borja · 2 dorm · hasta S/ 3,500 · actualiza cada 12 horas · alertas por Telegram</p>
+
+  <div class="stats-row">
+    <div class="stat-card"><span class="stat-val" id="stat-total">—</span><span class="stat-lbl">Ofertas activas</span></div>
+    <div class="stat-card"><span class="stat-val" id="stat-buenas">—</span><span class="stat-lbl">Buenas ofertas (≥75)</span></div>
+    <div class="stat-card"><span class="stat-val" id="stat-portales">3</span><span class="stat-lbl">Portales monitoreados</span></div>
+    <div class="stat-card"><span class="stat-val" id="stat-interval">12h</span><span class="stat-lbl">Intervalo de búsqueda</span></div>
+  </div>
+
+  <div class="last-search-bar">
+    <div>
+      <span class="ls-text">Última búsqueda: </span>
+      <span class="ls-time" id="last-search-time">—</span>
+    </div>
+    <button class="btn-search" id="btn-run-search" onclick="runManualSearch()">🔍 Buscar ahora</button>
+  </div>
+
+  <div class="filters">
+    <select class="filter-select" id="filter-score" onchange="loadOffers()">
+      <option value="">Todas las ofertas</option>
+      <option value="85">Excelentes (≥85)</option>
+      <option value="75" selected>Buenas (≥75)</option>
+      <option value="60">Regulares (≥60)</option>
+    </select>
+    <select class="filter-select" id="filter-source" onchange="loadOffers()">
+      <option value="">Todos los portales</option>
+      <option value="Urbania">Urbania</option>
+      <option value="A Donde Vivir">A Donde Vivir</option>
+      <option value="OLX Perú">OLX Perú</option>
+    </select>
+    <select class="filter-select" id="filter-sort" onchange="loadOffers()">
+      <option value="score">Por puntaje</option>
+      <option value="fecha">Más recientes</option>
+      <option value="precio">Menor precio</option>
+    </select>
+    <span class="search-spin" id="search-spin">⏳ Buscando...</span>
+  </div>
+
+  <div id="offers-container">
+    <div class="loading-cards" id="loading-skeleton">
+      ${[1,2,3,4,5,6].map(()=>`<div class="skeleton"><div class="skel-line wide"></div><div class="skel-line mid"></div><div class="skel-line short"></div><div class="skel-line wide" style="margin-top:16px"></div></div>`).join('')}
+    </div>
+  </div>
+</div>
+
+<!-- ══ TAB BUSCAR MANUAL ════════════════════════════════════════════════════ -->
+<div class="section" id="tab-buscar">
+  <p class="sec-title">Buscar departamento en Lima</p>
+  <p class="sec-sub">Búsqueda manual en todos los portales</p>
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:14px">
+    <div><label style="display:block;font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Distrito</label>
+      <select id="distrito" style="width:100%;padding:9px 12px;border:1px solid var(--sand);border-radius:var(--radius);background:white;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);outline:none">
+        <option value="san-borja">San Borja</option>
+        <option value="san-isidro">San Isidro</option>
+        <option value="miraflores">Miraflores</option>
+        <option value="santiago-de-surco">Surco</option>
+        <option value="la-molina">La Molina</option>
+        <option value="barranco">Barranco</option>
+        <option value="san-miguel">San Miguel</option>
+        <option value="jesus-maria">Jesús María</option>
+      </select>
+    </div>
+    <div><label style="display:block;font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Dormitorios</label>
+      <select id="dorms" style="width:100%;padding:9px 12px;border:1px solid var(--sand);border-radius:var(--radius);background:white;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);outline:none">
+        <option value="">Cualquiera</option>
+        <option value="1">1</option><option value="2" selected>2</option><option value="3">3</option><option value="4">4+</option>
+      </select>
+    </div>
+    <div><label style="display:block;font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:5px">Baños</label>
+      <select id="banos" style="width:100%;padding:9px 12px;border:1px solid var(--sand);border-radius:var(--radius);background:white;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--ink);outline:none">
+        <option value="">Cualquiera</option><option value="1">1</option><option value="2">2</option><option value="3">3+</option>
+      </select>
+    </div>
+  </div>
+  <span class="lbl">Rango de precio en soles (S/)</span>
+  <div class="conversor-box">
+    <div class="conv-field"><label>Mínimo en soles (S/)</label><input type="number" id="soles-min" value="1900" step="100" oninput="convertirPrecios()"></div>
+    <div class="conv-arrow">→</div>
+    <div class="conv-result"><label>Equivalente USD</label><div class="conv-value" id="usd-min-show">USD 510</div></div>
+    <div style="width:24px"></div>
+    <div class="conv-field"><label>Máximo en soles (S/)</label><input type="number" id="soles-max" value="3500" step="100" oninput="convertirPrecios()"></div>
+    <div class="conv-arrow">→</div>
+    <div class="conv-result"><label>Equivalente USD</label><div class="conv-value" id="usd-max-show">USD 938</div></div>
+    <div class="conv-tip"><span class="tc-badge">T/C: S/ 3.73 por USD</span> · Los portales de Lima usan USD — conversión automática al buscar</div>
+  </div>
+  <span class="lbl">Portales</span>
+  <div class="portales-grid" id="portales-grid">
+    <div class="portal-chip on" data-p="urbania"><div class="pname">Urbania</div><div class="ptype">Portal web</div></div>
+    <div class="portal-chip on" data-p="adondevivir"><div class="pname">A Donde Vivir</div><div class="ptype">Portal web</div></div>
+    <div class="portal-chip on" data-p="nexo"><div class="pname">Nexo Inmuebles</div><div class="ptype">Portal web</div></div>
+    <div class="portal-chip on" data-p="lamudi"><div class="pname">Lamudi</div><div class="ptype">Portal web</div></div>
+    <div class="portal-chip on" data-p="mitula"><div class="pname">Mitula</div><div class="ptype">Agregador</div></div>
+    <div class="portal-chip on" data-p="olx"><div class="pname">OLX Perú</div><div class="ptype">Clasificados</div></div>
+    <div class="portal-chip on" data-p="facebook"><div class="pname">Facebook MP</div><div class="ptype">Social</div></div>
+    <div class="portal-chip on" data-p="tiktok"><div class="pname">TikTok</div><div class="ptype">Video</div></div>
+    <div class="portal-chip on" data-p="instagram"><div class="pname">Instagram</div><div class="ptype">Social</div></div>
+    <div class="portal-chip on" data-p="infocasas"><div class="pname">Infocasas</div><div class="ptype">Portal web</div></div>
+    <div class="portal-chip on" data-p="properati"><div class="pname">Properati</div><div class="ptype">Portal web</div></div>
+    <div class="portal-chip on" data-p="goplaceit"><div class="pname">Goplaceit</div><div class="ptype">Portal web</div></div>
+  </div>
+  <div style="display:flex">
+    <button class="btn-primary" onclick="buscarTodos()">Abrir todos ↗</button>
+    <button class="btn-secondary" onclick="generarLinks()">Ver links</button>
+  </div>
+  <div id="links-result" style="margin-top:18px;display:none"></div>
+</div>
+
+<!-- ══ TAB ALQUILAR ════════════════════════════════════════════════════════ -->
+<div class="section" id="tab-alquilar">
+  <p class="sec-title">Alquilar mi departamento</p>
+  <p class="sec-sub">Urb. 21 de Abril zona B — Chimbote · 100 m² · 3 dorm. · 2 baños</p>
+  <div class="wa-banner">
+    <div class="wa-left">
+      <div class="wa-icon">📱</div>
+      <div><div class="wa-num" id="wa-display">938 270 296</div><div class="wa-sub">Número de contacto · incluido en todos los anuncios</div></div>
+    </div>
+    <button class="wa-edit" onclick="editarWA()">Editar</button>
+  </div>
+  <div class="price-card">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <span style="font-size:14px;font-weight:500;color:var(--muted)">Precio sugerido de alquiler</span>
+      <span style="font-size:11px;background:var(--green-light);color:var(--green);padding:3px 8px;border-radius:6px;font-weight:500">Mercado Chimbote · en soles</span>
+    </div>
+    <div class="price-range">S/ 900 – S/ 1,200 / mes</div>
+    <div style="font-size:12px;color:var(--muted);margin-top:4px">Precio competitivo recomendado: <strong>S/ 1,000/mes</strong></div>
+    <div class="price-factors">
+      <div class="pf-item"><span class="pf-dot"></span>100 m² con acabados en porcelanato</div>
+      <div class="pf-item"><span class="pf-dot"></span>Cocina con muebles altos y bajos</div>
+      <div class="pf-item"><span class="pf-dot"></span>3er piso sin ascensor (−5% ref.)</div>
+      <div class="pf-item"><span class="pf-dot"></span>Frente al mercado 21 de Abril</div>
+      <div class="pf-item"><span class="pf-dot"></span>Cerca a comisaría y servicios de salud</div>
+      <div class="pf-item"><span class="pf-dot"></span>Zona B residencial consolidada</div>
+    </div>
+    <div class="precio-editable">
+      <label>Tu precio final:</label>
+      <input type="number" id="mi-precio" value="1000" step="50" oninput="actualizarPrecio()">
+      <span style="font-size:12px;color:var(--muted)">S/ / mes</span>
+      <span class="precio-usd" id="precio-usd-equiv">≈ USD 268</span>
+    </div>
+  </div>
+  <span class="lbl">Dónde publicar</span>
+  <div class="portales-pub">
+    <div class="pub-card"><div class="pub-name">Facebook Marketplace</div><div class="pub-free">Gratis · Alto alcance local</div><div class="pub-desc">El canal más efectivo en Chimbote. Publica también en grupos "Alquiler Chimbote".</div><a class="pub-link" href="https://www.facebook.com/marketplace/create/rental" target="_blank">Publicar ↗</a></div>
+    <div class="pub-card"><div class="pub-name">OLX Perú</div><div class="pub-free">Gratis · Clasificados</div><div class="pub-desc">Muy usado en provincias. Llega a personas buscando en la región Áncash.</div><a class="pub-link" href="https://www.olx.com.pe/postar-anuncio" target="_blank">Publicar ↗</a></div>
+    <div class="pub-card"><div class="pub-name">Urbania</div><div class="pub-paid">Plan desde S/ 29/mes</div><div class="pub-desc">Mayor credibilidad. Llega a personas desde Lima u otras ciudades.</div><a class="pub-link" href="https://urbania.pe/publicar" target="_blank">Publicar ↗</a></div>
+    <div class="pub-card"><div class="pub-name">TikTok / Instagram Reels</div><div class="pub-free">Gratis · Máxima viralidad</div><div class="pub-desc">Tour en video de 30–60 seg. Canal que más crece para alquileres en provincias.</div><a class="pub-link" href="https://www.tiktok.com/upload" target="_blank">Subir video ↗</a></div>
+  </div>
+  <span class="lbl">Checklist</span>
+  <div class="checklist">
+    <div class="cl-item"><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Tomar fotos con buena luz natural</div></div>
+    <div class="cl-item"><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Grabar video tour de 30–60 segundos para TikTok/Reels</div></div>
+    <div class="cl-item"><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Definir precio final y si incluye agua/luz</div></div>
+    <div class="cl-item"><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Publicar en Facebook Marketplace y grupos de Chimbote</div></div>
+    <div class="cl-item"><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Publicar en OLX Perú con fotos y descripción</div></div>
+    <div class="cl-item"><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Preparar contrato de arrendamiento (modelo SUNARP)</div></div>
+    <div class="cl-item"><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Solicitar referencias del inquilino</div></div>
+    <div class="cl-item"><div class="cl-check" onclick="toggleCheck(this)"></div><div class="cl-text">Legalizar el contrato ante notario</div></div>
+  </div>
+</div>
+
+<!-- ══ TAB ANUNCIO ══════════════════════════════════════════════════════════ -->
+<div class="section" id="tab-anuncio">
+  <p class="sec-title">Mi anuncio generado por IA</p>
+  <p class="sec-sub">Copia y pega directo en el portal que elijas · número incluido automáticamente</p>
+  <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;background:var(--green-light);border:1px solid #A8D5B5;border-radius:8px;padding:8px 12px">
+    <span style="font-size:13px;color:var(--green)">📱</span>
+    <span style="font-size:13px;color:var(--green);font-weight:500" id="wa-anuncio-display">938 270 296</span>
+    <span style="font-size:12px;color:var(--muted)">incluido en el anuncio</span>
+  </div>
+  <div class="anuncio-box">
+    <button class="copy-btn" onclick="copiarAnuncio()">Copiar</button>
+    <div class="anuncio-plat">
+      <button class="plat-btn active" onclick="cambiarPlat(this,'facebook')">Facebook</button>
+      <button class="plat-btn" onclick="cambiarPlat(this,'urbania')">Urbania / OLX</button>
+      <button class="plat-btn" onclick="cambiarPlat(this,'tiktok')">TikTok caption</button>
+      <button class="plat-btn" onclick="cambiarPlat(this,'whatsapp')">WhatsApp</button>
+    </div>
+    <div id="anuncio-content" class="anuncio-loading">Generando anuncio con IA...</div>
+    <div style="margin-top:16px"><button class="regen-btn" onclick="generarAnuncio(currentPlat)">↺ Regenerar</button></div>
+  </div>
+  <div class="tiktok-guide">
+    <div class="tg-title">Guía: cómo grabar tu tour en TikTok / Reels</div>
+    <div class="tg-step"><div class="tg-num">1</div><div class="tg-text"><strong>Empieza con el gancho</strong> — "Depa de 100 m² en Chimbote, ¿cuánto crees que cuesta?"</div></div>
+    <div class="tg-step"><div class="tg-num">2</div><div class="tg-text"><strong>Recorre de afuera hacia adentro</strong> — Fachada → sala → cocina → baños → dormitorios</div></div>
+    <div class="tg-step"><div class="tg-num">3</div><div class="tg-text"><strong>Destaca los porcelanatos</strong> — Toma a nivel del suelo con luz natural</div></div>
+    <div class="tg-step"><div class="tg-num">4</div><div class="tg-text"><strong>Cierra con precio y CTA</strong> — "S/ 1,000 al mes, escríbeme al <span id="wa-tiktok">938 270 296</span>"</div></div>
+    <div class="hashtags">#departamentochimbote #alquilerchimbote #alquilerperu #depachimbote #inmobiliariaancash</div>
+  </div>
+</div>
+
+<!-- ══ TAB FOTOS ════════════════════════════════════════════════════════════ -->
+<div class="section" id="tab-fotos">
+  <p class="sec-title">Mis fotos del departamento</p>
+  <p class="sec-sub">Organiza y etiqueta tus fotos antes de publicar</p>
+  <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondragover="dragOver(event)" ondragleave="dragLeave(event)" ondrop="dropFiles(event)">
+    <input type="file" id="file-input" multiple accept="image/*" onchange="handleFiles(this.files)">
+    <div style="font-size:32px;margin-bottom:8px">📷</div>
+    <div style="font-size:15px;font-weight:500;margin-bottom:4px">Arrastra tus fotos aquí</div>
+    <div style="font-size:12px;color:var(--muted)">o haz clic para seleccionar · JPG, PNG, WEBP</div>
+    <div style="display:inline-block;margin-top:12px;padding:8px 20px;background:var(--rust);color:white;border-radius:8px;font-size:13px">Seleccionar fotos</div>
+  </div>
+  <div id="gallery-section" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <span style="font-size:13px;color:var(--muted)" id="gallery-count">0 fotos</span>
+      <div style="display:flex;gap:8px">
+        <button style="font-size:12px;padding:6px 12px;border:1px solid var(--sand);border-radius:6px;cursor:pointer;background:white;font-family:'DM Sans',sans-serif" onclick="selectAll()">Seleccionar todas</button>
+        <button style="font-size:12px;padding:6px 12px;border:1px solid #E8C4AD;border-radius:6px;cursor:pointer;background:white;font-family:'DM Sans',sans-serif;color:var(--rust)" onclick="deleteSelected()">Eliminar seleccionadas</button>
+        <button style="font-size:12px;padding:6px 12px;border:1px solid var(--sand);border-radius:6px;cursor:pointer;background:white;font-family:'DM Sans',sans-serif" onclick="downloadSelected()">Descargar</button>
+      </div>
+    </div>
+    <div class="gallery-grid" id="gallery-grid"></div>
+    <div style="background:white;border:1px solid var(--sand);border-radius:var(--radius);padding:14px">
+      <span class="lbl">Orden sugerido</span>
+      <div style="font-size:12px;color:var(--muted);line-height:1.8">1. Portada · 2. Sala/comedor · 3. Cocina · 4. Dormitorio principal · 5. Dormitorios · 6. Baño principal · 7. Baño visita · 8. Lavandería · 9. Vista piso 3</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- end content -->
+
+<div class="tag-modal" id="tag-modal">
+  <div class="tag-box">
+    <h3>Etiquetar foto</h3>
+    <div class="tag-opts">
+      <div class="tag-opt" onclick="selectTag(this,'Portada')">Portada</div>
+      <div class="tag-opt" onclick="selectTag(this,'Sala')">Sala</div>
+      <div class="tag-opt" onclick="selectTag(this,'Comedor')">Comedor</div>
+      <div class="tag-opt" onclick="selectTag(this,'Cocina')">Cocina</div>
+      <div class="tag-opt" onclick="selectTag(this,'Dormitorio')">Dormitorio</div>
+      <div class="tag-opt" onclick="selectTag(this,'Baño')">Baño</div>
+      <div class="tag-opt" onclick="selectTag(this,'Lavandería')">Lavandería</div>
+      <div class="tag-opt" onclick="selectTag(this,'Exterior')">Exterior</div>
+    </div>
+    <button class="tag-close" onclick="closeTagModal()">Listo</button>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <span class="lb-close" onclick="closeLightbox()">×</span>
+  <span class="lb-nav lb-prev" onclick="lbNav(-1,event)">‹</span>
+  <img class="lb-img" id="lb-img" src="" alt="">
+  <span class="lb-nav lb-next" onclick="lbNav(1,event)">›</span>
+  <div class="lb-info" id="lb-info"></div>
+</div>
+
+<script>
+// ── Config ─────────────────────────────────────────────────────────────────
+const BACKEND = window.HONICHO_BACKEND || 'https://honicho-production.up.railway.app';
+const TC = 3.73;
+let waNum = '938 270 296';
+let photos = [], currentTagIdx = null, lbIdx = 0, currentPlat = 'facebook', anuncios = {};
+const depaDatos = {
+  direccion:'Urb. 21 de Abril zona B, Mz 01 Lote 13, Chimbote',
+  area:100, dorms:3, banos:2, piso:3, acabados:'porcelanato',
+  cocina:'muebles altos y bajos',
+  referencias:'frente al mercado 21 de Abril, al lado de la comisaría, cerca al centro de salud Santa Clara y parroquia San Francisco',
+  precio:'S/ 1,000/mes'
+};
+
+// ── Tabs ───────────────────────────────────────────────────────────────────
+function switchTab(t, btn) {
+  document.querySelectorAll('.tab').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.section').forEach(el=>el.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('tab-'+t).classList.add('active');
+  if(t==='anuncio' && !anuncios['facebook']) generarAnuncio('facebook');
+}
+
+// ── Backend connection ─────────────────────────────────────────────────────
+async function checkBackend() {
+  try {
+    const res = await fetch(`${BACKEND}/api/health`, { signal: AbortSignal.timeout(5000) });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      document.getElementById('status-dot').className = 'status-dot';
+      document.getElementById('status-text').textContent = 'En línea';
+      return true;
+    }
+  } catch {}
+  document.getElementById('status-dot').className = 'status-dot off';
+  document.getElementById('status-text').textContent = 'Backend desconectado';
+  return false;
+}
+
+async function loadStats() {
+  try {
+    const res  = await fetch(`${BACKEND}/api/stats`);
+    const data = await res.json();
+    document.getElementById('stat-total').textContent  = data.total_activas || 0;
+    document.getElementById('stat-buenas').textContent = data.buenas_ofertas || 0;
+    if (data.ultima_busqueda) {
+      const d = new Date(data.ultima_busqueda);
+      document.getElementById('last-search-time').textContent = d.toLocaleString('es-PE', { timeZone:'America/Lima' });
+    }
+  } catch {}
+}
+
+async function loadOffers() {
+  const minScore = document.getElementById('filter-score').value;
+  const source   = document.getElementById('filter-source').value;
+  const sort     = document.getElementById('filter-sort').value;
+  const container = document.getElementById('offers-container');
+
+  try {
+    let url = `${BACKEND}/api/offers?limit=60`;
+    if (minScore) url += `&min_score=${minScore}`;
+
+    const res  = await fetch(url);
+    const data = await res.json();
+    let offers = data.offers || [];
+
+    if (source) offers = offers.filter(o => o.source === source);
+    if (sort === 'fecha') offers.sort((a,b) => new Date(b.found_at) - new Date(a.found_at));
+    else if (sort === 'precio') offers.sort((a,b) => (a.price_soles||99999) - (b.price_soles||99999));
+
+    if (!offers.length) {
+      container.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">Sin ofertas todavía</div><div class="empty-sub">El sistema buscará automáticamente cada 12 horas.<br>También puedes forzar una búsqueda ahora con el botón "Buscar ahora".</div></div>`;
+      return;
+    }
+
+    container.innerHTML = `<div class="offers-grid">${offers.map(renderOffer).join('')}</div>`;
+  } catch(e) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">⚡</div><div class="empty-title">Backend no disponible</div><div class="empty-sub">Asegúrate de que el servidor Railway esté activo.<br><small>${BACKEND}</small></div></div>`;
+  }
+}
+
+function renderOffer(o) {
+  const cls = o.score >= 85 ? 'excelente' : o.score >= 75 ? 'buena' : 'regular';
+  const emoji = o.score >= 85 ? '🔥' : o.score >= 75 ? '⭐' : '📌';
+  const barCls = o.score >= 85 ? 'score-excelente' : o.score >= 75 ? 'score-buena' : 'score-regular';
+  const ventajas = (o.ventajas||[]).slice(0,2).map(v=>`<span class="tag ventaja">${v.substring(0,30)}</span>`).join('');
+  const advertencias = (o.advertencias||[]).slice(0,1).map(v=>`<span class="tag advertencia">${v.substring(0,30)}</span>`).join('');
+  const precioSoles = o.price_soles ? ` <span class="offer-price-soles">≈ S/ ${o.price_soles.toLocaleString('es-PE')}</span>` : '';
+  const fecha = o.found_at ? new Date(o.found_at).toLocaleDateString('es-PE') : '';
+
+  return `<div class="offer-card ${cls}">
+    <div class="offer-header">
+      <div class="offer-source">${emoji} ${o.source} · ${fecha}</div>
+      <div class="offer-title">${o.title}</div>
+      <div><span class="offer-price">${o.price_raw || '—'}</span>${precioSoles}</div>
+    </div>
+    <div class="offer-body">
+      <div class="offer-meta">
+        ${o.location ? `<span>📍 ${o.location}</span>` : ''}
+        ${o.area ? `<span>📐 ${o.area}</span>` : ''}
+        ${o.rooms ? `<span>🛏 ${o.rooms}</span>` : ''}
+      </div>
+      ${o.resumen ? `<div class="offer-resumen">"${o.resumen}"</div>` : ''}
+      <div class="offer-tags">${ventajas}${advertencias}</div>
+    </div>
+    <div class="offer-footer">
+      <div class="score-badge">
+        <div class="score-bar-bg"><div class="score-bar ${barCls}" style="width:${o.score}%"></div></div>
+        <span class="score-num">${o.score}/100</span>
+      </div>
+      <div class="offer-actions">
+        <button class="btn-discard" onclick="discardOffer(${o.id},this)">✕</button>
+        <a class="btn-ver" href="${o.link}" target="_blank">Ver oferta ↗</a>
+      </div>
+    </div>
+  </div>`;
+}
+
+async function discardOffer(id, btn) {
+  try {
+    await fetch(`${BACKEND}/api/offers/${id}`, { method:'PATCH', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ status:'descartada' }) });
+    btn.closest('.offer-card').style.opacity='0';
+    setTimeout(()=>{ btn.closest('.offer-card').remove(); loadStats(); }, 300);
+  } catch {}
+}
+
+async function runManualSearch() {
+  const btn = document.getElementById('btn-run-search');
+  const spin = document.getElementById('search-spin');
+  btn.disabled = true;
+  btn.textContent = 'Buscando...';
+  spin.style.display = 'inline';
+  try {
+    await fetch(`${BACKEND}/api/search/run`, { method:'POST' });
+    setTimeout(async () => {
+      await loadOffers();
+      await loadStats();
+      btn.disabled = false;
+      btn.textContent = '🔍 Buscar ahora';
+      spin.style.display = 'none';
+    }, 8000);
+  } catch {
+    btn.disabled = false;
+    btn.textContent = '🔍 Buscar ahora';
+    spin.style.display = 'none';
+  }
+}
+
+// ── Buscar manual ──────────────────────────────────────────────────────────
+const distritoLabels = {'san-borja':'San Borja','san-isidro':'San Isidro','miraflores':'Miraflores','santiago-de-surco':'Santiago de Surco','la-molina':'La Molina','barranco':'Barranco','san-miguel':'San Miguel','jesus-maria':'Jesús María'};
+
+document.querySelectorAll('.portal-chip').forEach(el=>el.addEventListener('click',()=>el.classList.toggle('on')));
+
+function convertirPrecios() {
+  const sMin = parseFloat(document.getElementById('soles-min').value)||0;
+  const sMax = parseFloat(document.getElementById('soles-max').value)||0;
+  document.getElementById('usd-min-show').textContent = 'USD ' + Math.round(sMin/TC).toLocaleString('es-PE');
+  document.getElementById('usd-max-show').textContent = 'USD ' + Math.round(sMax/TC).toLocaleString('es-PE');
+}
+
+function buildPortalUrls() {
+  const d = document.getElementById('distrito').value;
+  const dl = distritoLabels[d]||d;
+  const pmin = Math.round((parseFloat(document.getElementById('soles-min').value)||0)/TC);
+  const pmax = Math.round((parseFloat(document.getElementById('soles-max').value)||99999)/TC);
+  const dorms = document.getElementById('dorms').value;
+  const enc = encodeURIComponent;
+  return {
+    urbania:{label:'Urbania',url:`https://urbania.pe/buscar/alquiler-de-departamentos-en-${d}?price_from=${pmin}&price_to=${pmax}${dorms?'&bedrooms='+dorms:''}`},
+    adondevivir:{label:'A Donde Vivir',url:`https://www.adondevivir.com/propiedades/alquiler/${d}?tipocambio=dolares&precioMin=${pmin}&precioMax=${pmax}`},
+    nexo:{label:'Nexo Inmuebles',url:`https://www.nexoinmuebles.com/buscar-inmueble?operacion=1&tipo=1&ubicacion=${enc(dl)}`},
+    lamudi:{label:'Lamudi',url:`https://www.lamudi.com.pe/lima/${d}/department/for-rent/?price[min]=${pmin}&price[max]=${pmax}`},
+    mitula:{label:'Mitula',url:`https://casas.mitula.pe/casas/departamentos-alquiler-${d}`},
+    olx:{label:'OLX Perú',url:`https://www.olx.com.pe/items/q-departamento-${enc(dl)}?search%5Bcategory_id%5D=16`},
+    facebook:{label:'Facebook MP',url:`https://www.facebook.com/marketplace/lima/propertyrentals/?query=departamento%20${enc(dl)}`,tip:`Busca por ubicación y filtros dentro de Marketplace`},
+    tiktok:{label:'TikTok',url:`https://www.tiktok.com/search?q=departamento%20alquiler%20${enc(dl)}`,tip:`Busca: #departamento${dl.replace(/\s/g,'')} #alquiler${dl.replace(/\s/g,'')}`},
+    instagram:{label:'Instagram',url:`https://www.instagram.com/explore/tags/departamento${dl.toLowerCase().replace(/\s/g,'')}`,tip:`También: #alquiler${dl.replace(/\s/g,'')} #departamentoslima`},
+    infocasas:{label:'Infocasas',url:`https://www.infocasas.com.pe/arriendos/lima/${d}`},
+    properati:{label:'Properati',url:`https://www.properati.com.pe/s/lima-${d}/departamento/alquiler/`},
+    goplaceit:{label:'Goplaceit',url:`https://goplaceit.com/pe/arriendos/lima/${d}`}
+  };
+}
+
+function generarLinks() {
+  const urls = buildPortalUrls();
+  const selected = [...document.querySelectorAll('.portal-chip.on')].map(el=>el.dataset.p);
+  const container = document.getElementById('links-result');
+  if(!selected.length){container.style.display='none';return;}
+  container.style.display='block';
+  container.innerHTML = selected.map(p=>{
+    const u=urls[p];if(!u)return'';
+    return u.tip
+      ?`<div class="social-tip"><div class="st-title">${u.label}</div><div class="st-tags">${u.tip}</div></div>`
+      :`<div class="link-row"><div class="lr-left"><div class="ln">${u.label}</div></div><div class="lr-right"><a href="${u.url}" target="_blank">Abrir ↗</a></div></div>`;
+  }).join('');
+}
+
+function buscarTodos() {
+  const urls = buildPortalUrls();
+  const selected = [...document.querySelectorAll('.portal-chip.on')].map(el=>el.dataset.p);
+  selected.forEach(p=>{if(urls[p]&&!urls[p].tip)window.open(urls[p].url,'_blank');});
+  generarLinks();
+}
+
+// ── Alquilar ───────────────────────────────────────────────────────────────
+function actualizarPrecio() {
+  const p = parseFloat(document.getElementById('mi-precio').value)||0;
+  document.getElementById('precio-usd-equiv').textContent = '≈ USD ' + Math.round(p/TC).toLocaleString('es-PE');
+  depaDatos.precio = `S/ ${p.toLocaleString('es-PE')}/mes`;
+  anuncios = {};
+}
+
+function editarWA() {
+  const nuevo = prompt('Nuevo número de WhatsApp:', waNum);
+  if(nuevo && nuevo.trim()) {
+    waNum = nuevo.trim();
+    ['wa-display','wa-anuncio-display','wa-tiktok'].forEach(id=>{ const el=document.getElementById(id); if(el) el.textContent=waNum; });
+    anuncios = {};
+  }
+}
+
+function toggleCheck(el){ el.classList.toggle('done'); el.nextElementSibling.classList.toggle('done'); }
+
+// ── Anuncio IA ─────────────────────────────────────────────────────────────
+const platPrompts = {
+  facebook:()=>`Eres un experto en marketing inmobiliario peruano. Redacta un anuncio para Facebook Marketplace. Tono cercano, máximo 180 palabras, emojis moderados. Al final: "📱 WhatsApp: +51 ${waNum}". Datos: ${JSON.stringify(depaDatos)}. SOLO el texto del anuncio.`,
+  urbania: ()=>`Experto inmobiliario peruano. Anuncio formal para Urbania/OLX. Título atractivo, descripción, características en lista. Al final: "Contacto WhatsApp: +51 ${waNum}". Datos: ${JSON.stringify(depaDatos)}. SOLO el texto.`,
+  tiktok:  ()=>`Caption viral para TikTok inmobiliario peruano. Máximo 80 palabras. Al final: "💬 +51 ${waNum}". Hashtags. Datos: ${JSON.stringify(depaDatos)}. SOLO el caption.`,
+  whatsapp:()=>`Mensaje corto para WhatsApp ofreciendo este depa en alquiler. Máximo 100 palabras. Datos: ${JSON.stringify(depaDatos)}. SOLO el mensaje.`
+};
+
+async function generarAnuncio(plat) {
+  currentPlat = plat;
+  const box = document.getElementById('anuncio-content');
+  box.className = 'anuncio-loading';
+  box.textContent = 'Generando anuncio con IA...';
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:platPrompts[plat]()}]})});
+    const data = await res.json();
+    const txt = data.content?.find(c=>c.type==='text')?.text||'Error generando anuncio.';
+    anuncios[plat]=txt; box.className='anuncio-text'; box.textContent=txt;
+  } catch { box.className='anuncio-text'; box.textContent='Error de conexión.'; }
+}
+
+function cambiarPlat(btn,plat) {
+  document.querySelectorAll('.plat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); currentPlat=plat;
+  if(anuncios[plat]){document.getElementById('anuncio-content').className='anuncio-text';document.getElementById('anuncio-content').textContent=anuncios[plat];}
+  else generarAnuncio(plat);
+}
+
+function copiarAnuncio() {
+  navigator.clipboard.writeText(document.getElementById('anuncio-content').textContent).then(()=>{
+    const btn=document.querySelector('.copy-btn');btn.textContent='¡Copiado!';setTimeout(()=>btn.textContent='Copiar',2000);
+  });
+}
+
+// ── Galería ────────────────────────────────────────────────────────────────
+function handleFiles(files){[...files].forEach(file=>{const r=new FileReader();r.onload=e=>{photos.push({src:e.target.result,name:file.name,tag:'',selected:false,isCover:photos.length===0});renderGallery();};r.readAsDataURL(file);});}
+function dragOver(e){e.preventDefault();document.getElementById('upload-zone').classList.add('drag');}
+function dragLeave(){document.getElementById('upload-zone').classList.remove('drag');}
+function dropFiles(e){e.preventDefault();dragLeave();handleFiles(e.dataTransfer.files);}
+
+function renderGallery(){
+  const grid=document.getElementById('gallery-grid'),sec=document.getElementById('gallery-section');
+  if(!photos.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  document.getElementById('gallery-count').textContent=`${photos.length} foto${photos.length!==1?'s':''}`;
+  grid.innerHTML=photos.map((p,i)=>`<div class="photo-card${p.selected?' selected':''}" data-idx="${i}">
+    ${p.isCover?'<div class="photo-cover-lbl">Portada</div>':''}
+    <img src="${p.src}" alt="${p.name}" onclick="openLightbox(${i})">
+    <span class="photo-del" onclick="deletePhoto(${i},event)">×</span>
+    <div class="photo-footer"><span class="photo-name">${p.name}</span><span class="photo-tag-lbl" onclick="openTagModal(${i},event)">${p.tag||'+ etiqueta'}</span></div>
+  </div>`).join('');
+  grid.querySelectorAll('.photo-card').forEach(card=>{card.addEventListener('click',e=>{if(e.target.tagName==='IMG'||e.target.classList.contains('photo-tag-lbl')||e.target.classList.contains('photo-del'))return;const i=parseInt(card.dataset.idx);photos[i].selected=!photos[i].selected;renderGallery();});});
+}
+
+function deletePhoto(i,e){e.stopPropagation();photos.splice(i,1);if(photos.length&&!photos.find(p=>p.isCover))photos[0].isCover=true;renderGallery();}
+function selectAll(){const all=photos.every(p=>p.selected);photos.forEach(p=>p.selected=!all);renderGallery();}
+function deleteSelected(){photos=photos.filter(p=>!p.selected);if(photos.length&&!photos.find(p=>p.isCover))photos[0].isCover=true;renderGallery();}
+function downloadSelected(){const sel=photos.filter(p=>p.selected);if(!sel.length){alert('Selecciona al menos una foto');return;}sel.forEach(p=>{const a=document.createElement('a');a.href=p.src;a.download=p.name;document.body.appendChild(a);a.click();document.body.removeChild(a);});}
+function openTagModal(i,e){e.stopPropagation();currentTagIdx=i;document.querySelectorAll('.tag-opt').forEach(o=>o.classList.toggle('sel',o.textContent===photos[i].tag));document.getElementById('tag-modal').classList.add('open');}
+function selectTag(el,tag){document.querySelectorAll('.tag-opt').forEach(o=>o.classList.remove('sel'));el.classList.add('sel');if(currentTagIdx!==null){photos[currentTagIdx].tag=tag;if(tag==='Portada')photos.forEach((p,i)=>p.isCover=(i===currentTagIdx));}}
+function closeTagModal(){document.getElementById('tag-modal').classList.remove('open');renderGallery();}
+function openLightbox(i){lbIdx=i;document.getElementById('lb-img').src=photos[i].src;document.getElementById('lb-info').textContent=`${i+1} / ${photos.length}${photos[i].tag?' · '+photos[i].tag:''}`;document.getElementById('lightbox').classList.add('open');}
+function closeLightbox(e){if(!e||e.target===document.getElementById('lightbox')||e.target.classList.contains('lb-close'))document.getElementById('lightbox').classList.remove('open');}
+function lbNav(dir,e){e.stopPropagation();lbIdx=(lbIdx+dir+photos.length)%photos.length;openLightbox(lbIdx);}
+document.addEventListener('keydown',e=>{if(document.getElementById('lightbox').classList.contains('open')){if(e.key==='ArrowLeft')lbNav(-1,{stopPropagation:()=>{}});if(e.key==='ArrowRight')lbNav(1,{stopPropagation:()=>{}});if(e.key==='Escape')closeLightbox();}});
+
+// ── Init ───────────────────────────────────────────────────────────────────
+convertirPrecios();
+actualizarPrecio();
+checkBackend().then(ok => { if(ok){ loadStats(); loadOffers(); } });
+setInterval(() => { checkBackend().then(ok => { if(ok){ loadStats(); loadOffers(); } }); }, 5 * 60 * 1000);
+</script>
+</body>
+</html>
