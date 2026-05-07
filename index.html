@@ -331,8 +331,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);m
     <div class="portal-chip on" data-p="goplaceit"><div class="pname">Goplaceit</div><div class="ptype">Portal web</div></div>
   </div>
   <div style="display:flex">
-    <button class="btn-primary" onclick="buscarTodos()">Abrir todos ↗</button>
-    <button class="btn-secondary" onclick="generarLinks()">Ver links</button>
+    <button class="btn-primary" onclick="buscarTodos()">Ver links de búsqueda ↗</button>
   </div>
   <div id="links-result" style="margin-top:18px;display:none"></div>
 </div>
@@ -477,7 +476,7 @@ body{font-family:'DM Sans',sans-serif;background:var(--cream);color:var(--ink);m
 
 <script>
 // ── Config ─────────────────────────────────────────────────────────────────
-const BACKEND = window.HONICHO_BACKEND || 'https://honicho-production.up.railway.app';
+const BACKEND = window.HONICHO_BACKEND || 'https://TU-BACKEND.up.railway.app';
 const TC = 3.73;
 let waNum = '938 270 296';
 let photos = [], currentTagIdx = null, lbIdx = 0, currentPlat = 'facebook', anuncios = {};
@@ -638,23 +637,79 @@ function convertirPrecios() {
 function buildPortalUrls() {
   const d = document.getElementById('distrito').value;
   const dl = distritoLabels[d]||d;
-  const pmin = Math.round((parseFloat(document.getElementById('soles-min').value)||0)/TC);
-  const pmax = Math.round((parseFloat(document.getElementById('soles-max').value)||99999)/TC);
+  // Urbania usa soles (currencyId=6) y sus propios parámetros
+  const sMax = parseFloat(document.getElementById('soles-max').value)||99999;
+  const sMin = parseFloat(document.getElementById('soles-min').value)||0;
   const dorms = document.getElementById('dorms').value;
   const enc = encodeURIComponent;
+  // Formato real Urbania 2025: distrito con doble guión
+  const urbSlug = `${d}--lima--lima`;
+  const dormParam = dorms ? `&bedroomsNumber=${dorms}` : '';
+  const priceParam = `&priceMin=${Math.round(sMin)}&priceMax=${Math.round(sMax)}&currencyId=6`;
   return {
-    urbania:{label:'Urbania',url:`https://urbania.pe/buscar/alquiler-de-departamentos-en-${d}?price_from=${pmin}&price_to=${pmax}${dorms?'&bedrooms='+dorms:''}`},
-    adondevivir:{label:'A Donde Vivir',url:`https://www.adondevivir.com/propiedades/alquiler/${d}?tipocambio=dolares&precioMin=${pmin}&precioMax=${pmax}`},
-    nexo:{label:'Nexo Inmuebles',url:`https://www.nexoinmuebles.com/buscar-inmueble?operacion=1&tipo=1&ubicacion=${enc(dl)}`},
-    lamudi:{label:'Lamudi',url:`https://www.lamudi.com.pe/lima/${d}/department/for-rent/?price[min]=${pmin}&price[max]=${pmax}`},
-    mitula:{label:'Mitula',url:`https://casas.mitula.pe/casas/departamentos-alquiler-${d}`},
-    olx:{label:'OLX Perú',url:`https://www.olx.com.pe/items/q-departamento-${enc(dl)}?search%5Bcategory_id%5D=16`},
-    facebook:{label:'Facebook MP',url:`https://www.facebook.com/marketplace/lima/propertyrentals/?query=departamento%20${enc(dl)}`,tip:`Busca por ubicación y filtros dentro de Marketplace`},
-    tiktok:{label:'TikTok',url:`https://www.tiktok.com/search?q=departamento%20alquiler%20${enc(dl)}`,tip:`Busca: #departamento${dl.replace(/\s/g,'')} #alquiler${dl.replace(/\s/g,'')}`},
-    instagram:{label:'Instagram',url:`https://www.instagram.com/explore/tags/departamento${dl.toLowerCase().replace(/\s/g,'')}`,tip:`También: #alquiler${dl.replace(/\s/g,'')} #departamentoslima`},
-    infocasas:{label:'Infocasas',url:`https://www.infocasas.com.pe/arriendos/lima/${d}`},
-    properati:{label:'Properati',url:`https://www.properati.com.pe/s/lima-${d}/departamento/alquiler/`},
-    goplaceit:{label:'Goplaceit',url:`https://goplaceit.com/pe/arriendos/lima/${d}`}
+    urbania:{
+      label:'Urbania',
+      desc:`${dl} · ${dorms||'cualquier'} dorm · hasta S/ ${sMax.toLocaleString('es-PE')}`,
+      url:`https://urbania.pe/buscar/alquiler-de-departamentos-en-${urbSlug}?${dormParam}${priceParam}&sort=low_price`
+    },
+    adondevivir:{
+      label:'A Donde Vivir',
+      desc:`${dl} · ${dorms||'cualquier'} dorm`,
+      url:`https://www.adondevivir.com/propiedades/alquiler/${d}?habitaciones=${dorms||''}&tipocambio=soles&precioMin=${Math.round(sMin)}&precioMax=${Math.round(sMax)}`
+    },
+    nexo:{
+      label:'Nexo Inmuebles',
+      desc:`${dl}`,
+      url:`https://www.nexoinmuebles.com/buscar-inmueble?operacion=1&tipo=1&ubicacion=${enc(dl)}${dorms?'&dormitorios='+dorms:''}`
+    },
+    lamudi:{
+      label:'Lamudi',
+      desc:`${dl} · hasta S/ ${sMax.toLocaleString('es-PE')}`,
+      url:`https://www.lamudi.com.pe/lima/${d}/department/for-rent/?price[min]=${Math.round(sMin/TC)}&price[max]=${Math.round(sMax/TC)}`
+    },
+    mitula:{
+      label:'Mitula',
+      desc:`${dl}`,
+      url:`https://casas.mitula.pe/casas/departamentos-alquiler-${d}`
+    },
+    olx:{
+      label:'OLX Perú',
+      desc:`${dl}`,
+      url:`https://www.olx.com.pe/lima_g2000836/q-departamento-alquiler-${d}`
+    },
+    facebook:{
+      label:'Facebook Marketplace',
+      desc:`Busca manualmente en Lima`,
+      url:`https://www.facebook.com/marketplace/lima/propertyrentals/`,
+      tip:`Busca "departamento ${dl}" dentro de Marketplace y filtra por precio`
+    },
+    tiktok:{
+      label:'TikTok',
+      desc:`Hashtags sugeridos`,
+      url:`https://www.tiktok.com/search?q=${enc('departamento alquiler '+dl)}`,
+      tip:`#departamento${dl.replace(/\s/g,'')} #alquiler${dl.replace(/\s/g,'')} #depas${dl.replace(/\s/g,'').toLowerCase()}`
+    },
+    instagram:{
+      label:'Instagram',
+      desc:`Hashtags sugeridos`,
+      url:`https://www.instagram.com/explore/tags/departamento${dl.toLowerCase().replace(/\s/g,'')}`,
+      tip:`#alquiler${dl.replace(/\s/g,'')} #departamentoslima #depasenperu`
+    },
+    infocasas:{
+      label:'Infocasas',
+      desc:`${dl}`,
+      url:`https://www.infocasas.com.pe/arriendos/lima/${d}`
+    },
+    properati:{
+      label:'Properati',
+      desc:`${dl}`,
+      url:`https://www.properati.com.pe/s/lima-${d}/departamento/alquiler/`
+    },
+    goplaceit:{
+      label:'Goplaceit',
+      desc:`${dl}`,
+      url:`https://goplaceit.com/pe/arriendos/lima/${d}`
+    }
   };
 }
 
@@ -664,19 +719,18 @@ function generarLinks() {
   const container = document.getElementById('links-result');
   if(!selected.length){container.style.display='none';return;}
   container.style.display='block';
-  container.innerHTML = selected.map(p=>{
+  container.innerHTML = `<p style="font-size:11px;font-weight:500;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px">Haz clic en cada portal para abrir con tus filtros aplicados</p>` +
+  selected.map(p=>{
     const u=urls[p];if(!u)return'';
-    return u.tip
-      ?`<div class="social-tip"><div class="st-title">${u.label}</div><div class="st-tags">${u.tip}</div></div>`
-      :`<div class="link-row"><div class="lr-left"><div class="ln">${u.label}</div></div><div class="lr-right"><a href="${u.url}" target="_blank">Abrir ↗</a></div></div>`;
+    if(u.tip) return `<div class="social-tip"><div class="st-title">${u.label} <span style="font-weight:300;font-size:11px">· ${u.desc}</span></div><div class="st-tags">${u.tip}</div><a href="${u.url}" target="_blank" style="display:inline-block;margin-top:8px;font-size:12px;color:var(--rust);border:1px solid var(--rust);padding:4px 10px;border-radius:6px;text-decoration:none">Abrir ↗</a></div>`;
+    return `<div class="link-row"><div class="lr-left"><div class="ln">${u.label}</div><div class="ls">${u.desc}</div></div><div class="lr-right"><a href="${u.url}" target="_blank">Abrir ↗</a></div></div>`;
   }).join('');
 }
 
 function buscarTodos() {
-  const urls = buildPortalUrls();
-  const selected = [...document.querySelectorAll('.portal-chip.on')].map(el=>el.dataset.p);
-  selected.forEach(p=>{if(urls[p]&&!urls[p].tip)window.open(urls[p].url,'_blank');});
   generarLinks();
+  // Scroll para mostrar los links
+  document.getElementById('links-result').scrollIntoView({behavior:'smooth', block:'start'});
 }
 
 // ── Alquilar ───────────────────────────────────────────────────────────────
